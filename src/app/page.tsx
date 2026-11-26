@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect } from "react";
+import { Suspense } from "react";
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import Services from "../components/Services";
@@ -21,7 +22,9 @@ const page = () => {
       <Services />
       <Pricing />
       <Testimonials />
-      <Contact />
+      <Suspense fallback={<div>Loading contact form...</div>}>
+        <Contact />
+      </Suspense>
       <Footer />
     </>
   );
