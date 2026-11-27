@@ -903,7 +903,7 @@ const Contact = () => {
                   // after:bg-blue-600 dark:after:bg-blue-400
                   // after:transition-all after:duration-300
                   // hover:after:w-full"
-                  href={"https://www.linkedin.com/in/mahesh-nayak-53b653249/"}
+                  href={"https://www.linkedin.com/in/maphy"}
                   target="_blank"
                 >
                   Reach me via LinkedIn
