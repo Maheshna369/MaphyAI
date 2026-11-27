@@ -68,70 +68,51 @@ export const UserProvider: React.FC<{ children: React.ReactNode }> = ({
   const backendUri = process.env.NEXT_PUBLIC_BACKEND_URI;
   const [loading, setLoading] = useState<boolean>(true);
   const [user, setUser] = useState<UserProps | null>(null);
+
   useEffect(() => {
+    let active = true;
+
     const fetchUser = async () => {
+      setLoading(true);
+
       try {
-        let isUser;
-        setLoading(true);
-        const res1 = await axios.get("/api/user", { withCredentials: true });
-        const data1 = res1.data;
-        console.log("User check response: ", data1);
-        if (res1.status === 200) {
-          if (data1.success) {
-            isUser = data1.isUser;
-          } else {
-            isUser = data1.isUser;
-          }
+        if (!backendUri) {
+          throw new Error("Backend URL is missing");
         }
-        if (isUser) {
-          const response = await axios.get(`${backendUri}/api/get-user`, {
-            withCredentials: true,
+
+        const { data } = await axios.get(`${backendUri}/api/get-user`, {
+          withCredentials: true,
+        });
+
+        if (!active) return;
+
+        if (data.success && data.user) {
+          setUser({
+            ...data.user,
+            leads: Array.isArray(data.leads) ? data.leads : [],
           });
-          const data = response.data;
-          if (response.status === 200) {
-            if (data.success) {
-              const userData = data.user;
-              const leads = data.leads;
-              const formattedLeads = leads.map((lead: any) => ({
-                id: lead.id,
-                message: lead.message,
-                serviceTypes: lead.serviceTypes,
-                budget: lead.budget,
-                timeline: lead.timeline,
-                source: lead.source,
-                status: lead.status,
-                createdAt: lead.createdAt || null,
-                updatedAt: lead.updatedAt || null,
-              }));
-              setUser({
-                name: userData.name,
-                email: userData.email,
-                userId: userData.userId,
-                phoneNumber: {
-                  country: userData.phoneNumber.country,
-                  countryCode: userData.phoneNumber.countryCode,
-                  number: userData.phoneNumber.number,
-                  fullNumber: userData.phoneNumber.fullNumber,
-                },
-                leads: formattedLeads,
-                createdAt: userData.createdAt || null,
-                updatedAt: userData.updatedAt || null,
-              });
-              console.log("User data fetched successfully");
-            } else {
-              toast.info(data.message);
-            }
-          }
         } else {
-          return toast.info(data1.message);
+          setUser(null);
         }
       } catch (error) {
-        console.error(`Error fetching user data: ${error}`);
-        toast.error("Failed to fetch user data. Please try again.");
+        if (active) {
+          setUser(null);
+          console.error("Failed to restore user session:", error);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
     };
-    fetchUser().finally(() => setLoading(false));
-  }, []);
+
+    fetchUser();
+
+    return () => {
+      active = false;
+    };
+  }, [backendUri]);
+
   return (
     <UserContext.Provider value={{ user, setUser, loading, setLoading }}>
       {children}
