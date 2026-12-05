@@ -183,7 +183,7 @@ const Footer = () => {
           {[
             {
               label: "LinkedIn",
-              href: "https://www.linkedin.com/in/maphy/",
+              href: "https://www.linkedin.com/in/maheshnayak-dev",
               icon: <FaLinkedin className="w-10 h-10 text-blue-600 text-xl" />,
             },
             {
