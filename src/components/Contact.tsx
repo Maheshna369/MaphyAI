@@ -903,7 +903,7 @@ const Contact = () => {
                   // after:bg-blue-600 dark:after:bg-blue-400
                   // after:transition-all after:duration-300
                   // hover:after:w-full"
-                  href={"https://www.linkedin.com/in/maphy"}
+                  href={"https://www.linkedin.com/in/maheshnayak-dev"}
                   target="_blank"
                 >
                   Reach me via LinkedIn
